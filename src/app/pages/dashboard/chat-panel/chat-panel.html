@@ -13,7 +13,11 @@
 
   @for (c of chats; track c.key) {
     @if (opened().has(c.key)) {
-      <iframe [src]="c.url" [class.hidden]="tab() !== c.key" [title]="'Chat de ' + c.label"></iframe>
+      @if (c.twitch) {
+        <app-twitch-chat [channel]="c.twitch" [class.hidden]="tab() !== c.key" />
+      } @else {
+        <iframe [src]="c.url" [class.hidden]="tab() !== c.key" [title]="'Chat de ' + c.label"></iframe>
+      }
     }
   }
 </div>

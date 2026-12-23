@@ -1,22 +1,26 @@
 import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ChatComponent } from '../chat/chat';
+import { TwitchChatComponent } from '../twitch-chat/twitch-chat';
 import { CHANNELS, WatchChannel } from '../channels';
 
 export interface ExternalChat {
   key: string;
   label: string;
-  url: SafeResourceUrl;
+  /** Chat incrustado (Kick)… */
+  url?: SafeResourceUrl;
+  /** …o canal de Twitch que se lee con el lector propio de solo lectura. */
+  twitch?: string;
 }
 
 /**
- * Pestañas de chat: el propio de Zona Sepia, el de Twitch y el de Kick de CADA canal de la lista,
+ * Pestañas de chat: el propio de Zona Sepia, el de Twitch (lector anónimo) y el de Kick de CADA canal de la lista,
  * para poder leer el de favdafaka sin dejar de ver a elttblue (y al revés).
  */
 @Component({
   selector: 'app-chat-panel',
   standalone: true,
-  imports: [ChatComponent],
+  imports: [ChatComponent, TwitchChatComponent],
   templateUrl: './chat-panel.html',
   styleUrl: './chat-panel.css',
 })
@@ -33,11 +37,8 @@ export class ChatPanelComponent implements OnInit {
   ngOnInit(): void {
     // Los usuarios salen de la lista fija CHANNELS, nunca de la URL: por eso se puede confiar en ellos.
     for (const c of CHANNELS) {
-      // Twitch exige declarar el dominio que incrusta el chat (parent).
-      if (c.twitch) {
-        this.add(`twitch-${c.id}`, 'Twitch',
-          `https://www.twitch.tv/embed/${c.twitch}/chat?parent=${location.hostname}&darkpopout`);
-      }
+      // Twitch sin iframe: el incrustado usa la sesión de cada visitante y muestra su aviso de cookies.
+      if (c.twitch) this.chats.push({ key: `twitch-${c.id}`, label: 'Twitch', twitch: c.twitch });
       if (c.kick) this.add(`kick-${c.id}`, `Kick ${c.label}`, `https://kick.com/popout/${c.kick}/chat`);
     }
   }
