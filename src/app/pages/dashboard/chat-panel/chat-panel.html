@@ -1,26 +1,19 @@
-@if (twitchUrl || kickUrl) {
-  <div class="tabs" role="tablist" aria-label="Chats">
-    <button type="button" role="tab" [attr.aria-selected]="tab() === 'site'" [class.on]="tab() === 'site'"
-            (click)="select('site')">Zona Sepia</button>
-    @if (twitchUrl) {
-      <button type="button" role="tab" [attr.aria-selected]="tab() === 'twitch'" [class.on]="tab() === 'twitch'"
-              (click)="select('twitch')">Twitch</button>
-    }
-    @if (kickUrl) {
-      <button type="button" role="tab" [attr.aria-selected]="tab() === 'kick'" [class.on]="tab() === 'kick'"
-              (click)="select('kick')">Kick</button>
-    }
-  </div>
-}
+<div class="tabs" role="tablist" aria-label="Chats">
+  <button type="button" role="tab" [attr.aria-selected]="tab() === 'site'" [class.on]="tab() === 'site'"
+          (click)="select('site')">Zona Sepia</button>
+  @for (c of chats; track c.key) {
+    <button type="button" role="tab" [attr.aria-selected]="tab() === c.key" [class.on]="tab() === c.key"
+            (click)="select(c.key)">{{ c.label }}</button>
+  }
+</div>
 
 <div class="panes">
   <!-- El chat propio no se destruye al cambiar de pestaña: mantiene la conexión y el historial. -->
   <app-chat [channel]="channel.id" [class.hidden]="tab() !== 'site'" />
 
-  @if (twitchUrl && opened().has('twitch')) {
-    <iframe [src]="twitchUrl" [class.hidden]="tab() !== 'twitch'" title="Chat de Twitch"></iframe>
-  }
-  @if (kickUrl && opened().has('kick')) {
-    <iframe [src]="kickUrl" [class.hidden]="tab() !== 'kick'" title="Chat de Kick"></iframe>
+  @for (c of chats; track c.key) {
+    @if (opened().has(c.key)) {
+      <iframe [src]="c.url" [class.hidden]="tab() !== c.key" [title]="'Chat de ' + c.label"></iframe>
+    }
   }
 </div>
