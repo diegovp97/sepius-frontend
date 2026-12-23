@@ -1,0 +1,9 @@
+<video #videoEl controls autoplay playsinline muted></video>
+
+<a class="label" [href]="'/?canal=' + channel.id" title="Ponerlo como principal">
+  {{ channel.label }} ⤢
+</a>
+
+@if (!live()) {
+  <p class="offline">{{ channel.label }} no está en directo</p>
+}

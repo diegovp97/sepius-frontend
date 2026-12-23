@@ -9,7 +9,9 @@
 import Hls from 'hls.js';
 import { environment } from '../../../environments/environment';
 import { RouterLink } from '@angular/router';
-import { ChatComponent } from './chat/chat';
+import { ChatPanelComponent } from './chat-panel/chat-panel';
+import { SidePlayerComponent } from './side-player/side-player';
+import { CHANNELS, resolveChannel } from './channels';
 import { ClipCreateComponent } from './clip-create/clip-create';
 import { ChromecastService } from '../../services/chromecast.service';
 
@@ -18,19 +20,20 @@ const API_BASE = environment.apiUrl;
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [ChatComponent, ClipCreateComponent, RouterLink],
+  imports: [ChatPanelComponent, SidePlayerComponent, ClipCreateComponent, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class DashboardComponent implements AfterViewInit, OnDestroy {
-  // Por defecto elttblue; ?canal=<nombre> permite abrir otro canal retransmitido (pruebas).
-  readonly channel = DashboardComponent.resolveChannel();
-  platform = signal<'twitch' | 'kick' | 'starvios' | null>(null);
+  // Por defecto elttblue; las pestañas cambian de canal con ?canal=<nombre> (recarga limpia de vídeo y chats).
+  readonly watched = resolveChannel(window.location.search);
+  readonly channel = this.watched.id;
+  readonly channels = CHANNELS;
+  /** El otro canal de la lista, para «Ver los dos». */
+  readonly other = CHANNELS.find(c => c.id !== this.watched.id)!;
+  dual = signal(false);
+  platform = signal<'twitch' | 'kick' | 'starvios' | 'tiktok' | null>(null);
 
-  private static resolveChannel(): string {
-    const c = new URLSearchParams(window.location.search).get('canal')?.trim().toLowerCase();
-    return c && /^[a-z0-9_]{1,25}$/.test(c) ? c : 'elttblue';
-  }
   private currentHlsUrl = '';
   /** URL del HLS original (720p60); la ligera cuelga de ella en /low/. */
   private sourceUrl = '';
@@ -110,7 +113,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
         return; // apagado: sin sondeo en bucle; se vuelve a comprobar a mano o al volver a la pestaña
       }
 
-      this.platform.set(data.platform as 'twitch' | 'kick' | 'starvios');
+      this.platform.set(data.platform as 'twitch' | 'kick' | 'starvios' | 'tiktok');
 
       if (data.isReady) {
         const rawUrl = data.hlsUrl.startsWith('/') ? `${API_BASE}${data.hlsUrl}` : data.hlsUrl;

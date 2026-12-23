@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  flex: 1;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8rem var(--font);
+  cursor: pointer;
+}
+.tabs button:hover {
+  background: var(--surface-3);
+}
+.tabs button.on {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.panes {
+  flex: 1;
+  min-height: 0;
+}
+.panes app-chat,
+.panes iframe {
+  width: 100%;
+  height: 100%;
+}
+.panes iframe {
+  border: 0;
+  display: block;
+}
+.panes .hidden {
+  display: none;
+}

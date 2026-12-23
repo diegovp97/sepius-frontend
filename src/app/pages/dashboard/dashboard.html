@@ -6,6 +6,15 @@
         <span class="brand__name">Zona<span>Sepia</span></span>
       </a>
 
+      <nav class="channels" aria-label="Canales">
+        @for (c of channels; track c.id) {
+          <a [href]="c.id === channels[0].id ? '/' : '/?canal=' + c.id" [class.on]="c.id === channel"
+             [attr.aria-current]="c.id === channel ? 'page' : null">{{ c.label }}</a>
+        }
+        <button type="button" [class.on]="dual()" [attr.aria-pressed]="dual()" (click)="dual.set(!dual())">
+          Ver los dos
+        </button>
+      </nav>
     </div>
 
     <div class="dashboard__actions">
@@ -46,7 +55,7 @@
           }
         </div>
       }
-      @if (status() === 'playing') {
+      @if (status() === 'playing' && !watched.viewOnly) {
         <button class="dashboard__btn dashboard__btn--clip" (click)="clipOpen.set(true)" title="Crear un clip de lo último que has visto">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>
@@ -66,6 +75,7 @@
   </header>
 
   <div class="dashboard__content">
+    <div class="dashboard__stage">
     <div class="dashboard__player">
 
       <!-- Elemento <video> nativo: sin embed de Twitch, sin cookies, sin ban -->
@@ -103,8 +113,12 @@
       <!-- Overlay de error -->
       @if (status() === 'error') {
         <div class="dashboard__overlay dashboard__overlay--error">
-          <img src="/ttblue.jpg" alt="elttblue" class="overlay-offline-img" />
-          <p class="overlay-offline-text">Estoy trabajando obvio</p>
+          @if (channel === 'elttblue') {
+            <img src="/ttblue.jpg" alt="elttblue" class="overlay-offline-img" />
+            <p class="overlay-offline-text">Estoy trabajando obvio</p>
+          } @else {
+            <p class="overlay-offline-text">{{ errorMsg() }}</p>
+          }
           @if (reconnectCountdown() > 0) {
             <p class="overlay-sub">Reintentando en <strong>{{ reconnectCountdown() }}s</strong></p>
           }
@@ -115,13 +129,18 @@
       }
     </div>
 
+    @if (dual()) {
+      <app-side-player class="dashboard__side" [channel]="other" />
+    }
+    </div>
+
     @if (clipOpen()) {
       <app-clip-create [channel]="channel" [behindSeconds]="behindSeconds" (closed)="clipOpen.set(false)" />
     }
 
-    <!-- Chat personalizado con SignalR -->
+    <!-- Chats: el de Zona Sepia (SignalR), Twitch y Kick -->
     <aside class="dashboard__chat">
-      <app-chat [channel]="channel" />
+      <app-chat-panel [channel]="watched" />
     </aside>
   </div>
 </div>
